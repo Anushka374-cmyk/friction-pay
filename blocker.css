@@ -1,233 +1,196 @@
-/* blocker.css - Dark Theme Glassmorphism UI for Friction-Pay */
+/* blocker.css - Dark glassmorphism UI for Friction-Pay.
+   Everything is !important because it's injected into other websites,
+   whose own styles would otherwise leak in. */
 
 #friction-pay-overlay {
     position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
+    inset: 0 !important;
     width: 100vw !important;
     height: 100vh !important;
-    background: rgba(15, 15, 15, 0.85) !important;
+    background: rgba(10, 8, 20, 0.82) !important;
     backdrop-filter: blur(12px) !important;
     -webkit-backdrop-filter: blur(12px) !important;
-    z-index: 2147483647 !important; /* Forces it to be above EVERYTHING */
+    z-index: 2147483647 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    box-sizing: border-box !important;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
     color: #ffffff !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    animation: fp-fade 0.2s ease-out !important;
+}
+
+@keyframes fp-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fp-rise {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: none; }
 }
 
 .friction-pay-box {
-    background: rgba(30, 30, 30, 0.7) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
-    border-radius: 16px !important;
-    padding: 40px !important;
-    width: 90% !important;
-    max-width: 550px !important;
-    text-align: center !important;
+    background: rgba(24, 20, 38, 0.92) !important;
+    border: 1px solid rgba(168, 85, 247, 0.35) !important;
+    box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.7), 0 0 60px rgba(168, 85, 247, 0.15) !important;
+    border-radius: 18px !important;
+    padding: 32px !important;
+    width: 100% !important;
+    max-width: 520px !important;
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 20px !important;
+    gap: 14px !important;
+    animation: fp-rise 0.25s ease-out !important;
 }
 
-.friction-pay-box h1, .friction-pay-box h2 {
-    margin: 0 0 10px 0 !important;
-    font-size: 1.8rem !important;
-    font-weight: 600 !important;
+.friction-pay-box h1,
+.friction-pay-box h2 {
+    margin: 0 !important;
+    font-size: 1.6rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
     color: #ffffff !important;
-    letter-spacing: -0.5px !important;
+    letter-spacing: -0.4px !important;
 }
 
 .friction-pay-box p {
-    font-size: 1rem !important;
-    color: #b3b3b3 !important;
-    line-height: 1.6 !important;
     margin: 0 !important;
+    font-size: 0.98rem !important;
+    line-height: 1.55 !important;
+    color: #c4bdd6 !important;
 }
 
-.friction-options {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 12px !important;
-    margin-top: 15px !important;
-}
-
-.friction-pay-box button {
-    background: #2a2a2a !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    padding: 14px 20px !important;
-    border-radius: 8px !important;
-    font-size: 1rem !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
-    font-weight: 500 !important;
-}
-
-.friction-pay-box button:hover {
-    background: #3a3a3a !important;
-    border-color: #4a4a4a !important;
-    transform: translateY(-2px) !important;
-}
-
-#justifyBtn {
-    background: #4f46e5 !important;
-    border-color: #4f46e5 !important;
-}
-
-#justifyBtn:hover {
-    background: #4338ca !important;
-    border-color: #4338ca !important;
-}
-
-#cancelBtn {
-    margin-top: 5px !important;
-    background: transparent !important;
-    border: none !important;
-    color: #ef4444 !important;
-}
-
-#cancelBtn:hover {
-    background: rgba(239, 68, 68, 0.1) !important;
-    border-color: transparent !important;
-}
-
-/* Styles for the Justification Writing View */
-.friction-pay-box .questions {
-    text-align: left !important;
-    background: rgba(0, 0, 0, 0.3) !important;
-    padding: 15px 20px !important;
-    border-radius: 8px !important;
-    border: 1px solid rgba(255, 255, 255, 0.05) !important;
-}
-
-.friction-pay-box .questions p {
-    color: #ffffff !important;
-    margin-bottom: 10px !important;
-    font-weight: 500 !important;
-}
-
-.friction-pay-box .questions ol {
-    margin: 0 !important;
-    padding-left: 20px !important;
-    color: #a0a0a0 !important;
-    font-size: 0.9rem !important;
-    line-height: 1.5 !important;
-}
-
+/* Inputs */
+.friction-pay-box input,
 .friction-pay-box textarea {
     width: 100% !important;
-    height: 160px !important;
-    background: #1a1a1a !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
-    border-radius: 8px !important;
-    padding: 15px !important;
-    color: #ffffff !important;
-    font-family: inherit !important;
-    font-size: 0.95rem !important;
-    resize: none !important;
-    box-sizing: border-box !important;
-    line-height: 1.5 !important;
-}
-
-.friction-pay-box textarea:focus {
-    outline: none !important;
-    border-color: #4f46e5 !important;
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.3) !important;
-}
-
-#wordCount {
-    text-align: right !important;
-    font-size: 0.85rem !important;
-    color: #a0a0a0 !important;
-    margin-top: -10px !important;
-}
-
-#validationMessage {
-    font-size: 0.9rem !important;
-    font-weight: 500 !important;
-    min-height: 20px !important;
-}
-/* --- Added in v1.1 --- */
-
-/* Purchase buttons while they're locked */
-.friction-pay-locked {
-    opacity: 0.5 !important;
-    cursor: not-allowed !important;
-}
-
-/* "What are you buying?" and price fields */
-.friction-pay-box .fp-fields {
-    display: flex !important;
-    gap: 10px !important;
-}
-
-.friction-pay-box .fp-fields input {
-    flex: 1 !important;
-    min-width: 0 !important;
-    background: #1a1a1a !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
-    border-radius: 8px !important;
+    background: #120f1d !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 10px !important;
     padding: 12px 14px !important;
     color: #ffffff !important;
     font-family: inherit !important;
     font-size: 0.95rem !important;
+    line-height: 1.5 !important;
     box-sizing: border-box !important;
+    margin: 0 !important;
 }
 
-.friction-pay-box .fp-fields input:focus {
+.friction-pay-box textarea {
+    height: 150px !important;
+    resize: vertical !important;
+}
+
+.friction-pay-box input::placeholder,
+.friction-pay-box textarea::placeholder {
+    color: #7d7592 !important;
+}
+
+.friction-pay-box input:focus,
+.friction-pay-box textarea:focus {
     outline: none !important;
-    border-color: #4f46e5 !important;
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.3) !important;
+    border-color: #a855f7 !important;
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25) !important;
 }
 
-/* Code editor */
-.friction-pay-box #codeEditor {
-    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace !important;
-    font-size: 0.85rem !important;
-    white-space: pre !important;
-    tab-size: 2 !important;
+.friction-pay-box .fp-count {
+    text-align: right !important;
+    font-size: 0.82rem !important;
+    color: #9a91b0 !important;
+    margin-top: -6px !important;
 }
 
-.friction-pay-box code {
-    background: rgba(255, 255, 255, 0.08) !important;
-    padding: 2px 6px !important;
-    border-radius: 4px !important;
-    font-family: "SFMono-Regular", Consolas, monospace !important;
-    color: #e0e7ff !important;
+.friction-pay-box .fp-count.fp-ok {
+    color: #4ade80 !important;
 }
 
-.friction-pay-box .questions .fp-problem-title {
-    color: #818cf8 !important;
-    margin-bottom: 4px !important;
+.friction-pay-box .fp-msg {
+    font-size: 0.88rem !important;
 }
 
-.friction-pay-box #runCodeBtn {
-    background: #10b981 !important;
-    border-color: #10b981 !important;
-}
-
-.friction-pay-box button:disabled {
-    opacity: 0.6 !important;
-    cursor: wait !important;
-    transform: none !important;
-}
-
-#codeValidationMessage {
-    font-size: 0.9rem !important;
-    font-weight: 500 !important;
-    min-height: 20px !important;
-}
-
-/* The hidden sandbox that runs the coding-challenge tests */
-#friction-pay-overlay .fp-sandbox {
+.friction-pay-box .fp-msg:empty {
     display: none !important;
 }
 
-/* Small message after unlocking (replaces alert()) */
+.friction-pay-box .fp-msg.fp-error {
+    color: #f87171 !important;
+}
+
+/* Buttons */
+.friction-pay-box .fp-actions {
+    display: flex !important;
+    gap: 10px !important;
+    margin-top: 4px !important;
+}
+
+.friction-pay-box button {
+    flex: 1 !important;
+    padding: 13px 16px !important;
+    border-radius: 10px !important;
+    font-family: inherit !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: transform 0.15s ease, background 0.15s ease !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+}
+
+.friction-pay-box button:hover {
+    transform: translateY(-1px) !important;
+}
+
+.friction-pay-box .fp-primary {
+    background: linear-gradient(135deg, #7c3aed, #db2777) !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+
+.friction-pay-box .fp-secondary {
+    background: transparent !important;
+    color: #f87171 !important;
+    border: 1px solid rgba(248, 113, 113, 0.4) !important;
+}
+
+.friction-pay-box .fp-secondary:hover {
+    background: rgba(248, 113, 113, 0.1) !important;
+}
+
+/* "Give a valid reason" and "Accepted" screens */
+.friction-pay-box .fp-icon {
+    font-size: 2.4rem !important;
+    line-height: 1 !important;
+}
+
+.friction-pay-box .fp-problems {
+    margin: 0 !important;
+    padding: 14px 16px 14px 34px !important;
+    background: rgba(248, 113, 113, 0.08) !important;
+    border: 1px solid rgba(248, 113, 113, 0.25) !important;
+    border-radius: 10px !important;
+    font-size: 0.92rem !important;
+    line-height: 1.5 !important;
+}
+
+.friction-pay-box .fp-problems li {
+    margin: 4px 0 !important;
+    color: #fecaca !important;
+}
+
+/* Pay buttons while Friction-Pay is guarding them */
+.friction-pay-locked {
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
+}
+
+/* Small message after a reason is accepted */
 #friction-pay-toast {
     position: fixed !important;
     bottom: 24px !important;
@@ -236,8 +199,8 @@
     z-index: 2147483647 !important;
     background: #1e1b4b !important;
     color: #ffffff !important;
-    border: 1px solid #4f46e5 !important;
-    border-radius: 10px !important;
+    border: 1px solid #7c3aed !important;
+    border-radius: 12px !important;
     padding: 12px 20px !important;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     font-size: 0.95rem !important;
@@ -245,9 +208,7 @@
     max-width: 90vw !important;
 }
 
-/* Keep the box usable on small screens */
-.friction-pay-box {
-    max-height: 90vh !important;
-    overflow-y: auto !important;
-    box-sizing: border-box !important;
+@media (max-width: 480px) {
+    .friction-pay-box { padding: 22px !important; }
+    .friction-pay-box .fp-actions { flex-direction: column-reverse !important; }
 }

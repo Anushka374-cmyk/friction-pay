@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friction-Pay · Stop late-night impulse buys</title>
+    <meta name="description" content="Friction-Pay is a free browser extension that stops late-night impulse shopping. Click 'Proceed to pay' at night and it asks you for a real reason first.">
+    <meta property="og:title" content="Friction-Pay · Stop late-night impulse buys">
+    <meta property="og:description" content="A free browser extension that asks for a real reason before you pay at night.">
+    <link rel="icon" type="image/png" href="icon48.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="blocker.css">
+    <style>
+        :root {
+            --bg: #0b0816;
+            --bg-2: #120e22;
+            --card: #171229;
+            --line: rgba(255, 255, 255, 0.08);
+            --text: #f4f1fb;
+            --muted: #a59cbd;
+            --purple: #a855f7;
+            --violet: #7c3aed;
+            --pink: #db2777;
+            --cyan: #22d3ee;
+            --green: #4ade80;
+            --red: #f87171;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
+        .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+        /* Starry background */
+        .sky {
+            position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background:
+                radial-gradient(1200px 600px at 80% -10%, rgba(124, 58, 237, 0.25), transparent 60%),
+                radial-gradient(900px 500px at -10% 30%, rgba(219, 39, 119, 0.12), transparent 60%),
+                var(--bg);
+        }
+        .sky::after {
+            content: ""; position: absolute; inset: 0;
+            background-image: radial-gradient(1px 1px at 20px 30px, #fff8, transparent),
+                radial-gradient(1px 1px at 120px 80px, #fff6, transparent),
+                radial-gradient(1.5px 1.5px at 200px 160px, #fff9, transparent),
+                radial-gradient(1px 1px at 320px 40px, #fff5, transparent),
+                radial-gradient(1px 1px at 400px 220px, #fff7, transparent);
+            background-size: 450px 260px;
+            opacity: 0.6;
+        }
+
+        /* Nav */
+        nav {
+            position: sticky; top: 0; z-index: 10;
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            background: rgba(11, 8, 22, 0.7);
+            border-bottom: 1px solid var(--line);
+        }
+        nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; text-decoration: none; font-size: 1.1rem; }
+        .logo img { width: 30px; height: 30px; border-radius: 8px; }
+        .links { display: flex; gap: 24px; align-items: center; }
+        .links a { text-decoration: none; color: var(--muted); font-size: 0.95rem; font-weight: 500; }
+        .links a:hover { color: var(--text); }
+        @media (max-width: 720px) { .links a:not(.btn) { display: none; } }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 22px; border-radius: 12px; font-weight: 700; text-decoration: none;
+            border: 1px solid transparent; cursor: pointer; font-size: 1rem; font-family: inherit;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: linear-gradient(135deg, var(--violet), var(--pink)); color: #fff !important; box-shadow: 0 10px 30px -8px rgba(219, 39, 119, 0.55); }
+        .btn-ghost { background: transparent; border-color: rgba(255, 255, 255, 0.18); color: var(--text); }
+        .btn-small { padding: 8px 14px; font-size: 0.9rem; }
+
+        /* Hero */
+        .hero { padding: 90px 0 70px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 50px; align-items: center; }
+        @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-top: 60px; } }
+        .pill {
+            display: inline-flex; gap: 8px; align-items: center;
+            padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+            background: rgba(168, 85, 247, 0.12); border: 1px solid rgba(168, 85, 247, 0.35); color: #e9d5ff;
+        }
+        h1.title { font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1.05; margin: 20px 0; letter-spacing: -1.5px; font-weight: 800; }
+        h1.title .grad { background: linear-gradient(90deg, #f472b6, var(--purple), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .lead { font-size: 1.15rem; color: var(--muted); max-width: 540px; margin: 0 0 30px; }
+        .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+        .trust { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 26px; color: var(--muted); font-size: 0.9rem; }
+        .trust span::before { content: "✓ "; color: var(--green); font-weight: 700; }
+
+        /* Hero visual: the clock */
+        .clock-card {
+            background: linear-gradient(160deg, var(--card), var(--bg-2));
+            border: 1px solid var(--line); border-radius: 24px; padding: 28px;
+            box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+            position: relative; overflow: hidden;
+        }
+        .clock-card::before {
+            content: ""; position: absolute; width: 220px; height: 220px; right: -60px; top: -60px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.35), transparent 70%);
+        }
+        .time { font-family: 'JetBrains Mono', monospace; font-size: 3.4rem; font-weight: 700; letter-spacing: 2px; }
+        .time small { font-size: 1rem; color: var(--muted); margin-left: 6px; }
+        .mini-cart { margin-top: 18px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+        .mini-cart .row { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.95rem; }
+        .mini-cart .row b { color: var(--text); }
+        .fake-pay { width: 100%; margin-top: 14px; padding: 12px; border-radius: 10px; border: 0; background: #ffd814; color: #111; font-weight: 700; font-size: 1rem; opacity: 0.55; }
+        .stopped { margin-top: 14px; font-size: 0.9rem; color: #f9a8d4; font-weight: 600; }
+
+        /* Sections */
+        section { padding: 80px 0; }
+        .eyebrow { color: var(--purple); font-weight: 700; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; }
+        h2.sec { font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 10px 0 14px; letter-spacing: -0.8px; line-height: 1.15; }
+        .sec-lead { color: var(--muted); max-width: 640px; margin: 0 0 40px; font-size: 1.05rem; }
+        .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+        @media (max-width: 860px) { .grid3 { grid-template-columns: 1fr; } }
+        .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px; }
+        .card .num {
+            width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+            background: rgba(168, 85, 247, 0.15); color: #e9d5ff; font-weight: 800; margin-bottom: 14px;
+        }
+        .card h3 { margin: 0 0 8px; font-size: 1.15rem; }
+        .card p { margin: 0; color: var(--muted); }
+
+        /* Demo */
+        .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
+        @media (max-width: 860px) { .demo { grid-template-columns: 1fr; } }
+        .shop {
+            background: #ffffff; color: #111827; border-radius: 18px; overflow: hidden;
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+        }
+        .shop-bar { background: #131921; color: #fff; padding: 12px 18px; font-weight: 700; display: flex; justify-content: space-between; }
+        .shop-body { padding: 22px; }
+        .shop-item { display: flex; gap: 14px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; }
+        .shop-thumb { width: 62px; height: 62px; border-radius: 12px; background: linear-gradient(135deg, #e0e7ff, #fbcfe8); display: grid; place-items: center; font-size: 1.8rem; }
+        .shop-total { display: flex; justify-content: space-between; font-weight: 700; margin: 16px 0; }
+        #demoPay { width: 100%; padding: 14px; border: none; border-radius: 999px; background: #ffd814; font-weight: 700; font-size: 1rem; cursor: pointer; font-family: inherit; }
+        #demoPay:hover { background: #f7ca00; }
+        #demoResult { margin-top: 14px; min-height: 24px; font-weight: 600; font-size: 0.95rem; }
+        .examples .ex { border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; font-size: 0.95rem; }
+        .ex.bad { background: rgba(248, 113, 113, 0.08); border: 1px solid rgba(248, 113, 113, 0.25); }
+        .ex.good { background: rgba(74, 222, 128, 0.07); border: 1px solid rgba(74, 222, 128, 0.25); }
+        .ex b { display: block; margin-bottom: 4px; }
+        .ex.bad b { color: var(--red); }
+        .ex.good b { color: var(--green); }
+        .ex p { margin: 0; color: #d7d0e6; }
+        .rules { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; }
+        .rules li { color: var(--muted); }
+        .rules li::before { content: "→ "; color: var(--purple); font-weight: 700; }
+
+        /* Install */
+        .install { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 30px; align-items: start; }
+        @media (max-width: 860px) { .install { grid-template-columns: 1fr; } }
+        .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+        .steps li {
+            counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+            padding: 16px 18px 16px 60px; position: relative; color: #d7d0e6;
+        }
+        .steps li::before {
+            content: counter(s); position: absolute; left: 16px; top: 14px; width: 30px; height: 30px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--violet), var(--pink)); display: grid; place-items: center; font-weight: 800; color: #fff;
+        }
+        code { font-family: 'JetBrains Mono', monospace; background: rgba(255, 255, 255, 0.08); padding: 2px 7px; border-radius: 6px; font-size: 0.88em; color: #e9d5ff; }
+        .browsers { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 0; }
+        .browsers span { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+        .note { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: rgba(34, 211, 238, 0.07); border: 1px solid rgba(34, 211, 238, 0.25); color: #cffafe; font-size: 0.92rem; }
+
+        /* FAQ */
+        details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 10px; }
+        summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+        summary::after { content: "+"; color: var(--purple); font-size: 1.3rem; line-height: 1; }
+        details[open] summary::after { content: "−"; }
+        details p { color: var(--muted); margin: 12px 0 0; }
+
+        footer { border-top: 1px solid var(--line); padding: 34px 0; color: var(--muted); font-size: 0.92rem; }
+        footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        footer a { color: #e9d5ff; }
+    </style>
+</head>
+<body>
+    <div class="sky"></div>
+
+    <nav>
+        <div class="wrap">
+            <a class="logo" href="#top"><img src="icon48.png" alt="">Friction-Pay</a>
+            <div class="links">
+                <a href="#how">How it works</a>
+                <a href="#demo">Try it</a>
+                <a href="#faq">FAQ</a>
+                <a href="https://github.com/Anushka374-cmyk/friction-pay">GitHub</a>
+                <a class="btn btn-primary btn-small" href="#install">Get it free</a>
+            </div>
+        </div>
+    </nav>
+
+    <main id="top">
+        <div class="wrap hero">
+            <div>
+                <span class="pill">🌙 Free browser extension</span>
+                <h1 class="title">Sleep on it.<br><span class="grad">Then buy it.</span></h1>
+                <p class="lead">
+                    Friction-Pay stops late-night impulse shopping. Click <b>"Proceed to pay"</b> after
+                    11 PM on any shopping website and it asks you one question first:
+                    <b>why do you really need this?</b> A real reason lets you through. A weak one doesn't.
+                </p>
+                <div class="cta">
+                    <a class="btn btn-primary" href="#install">⬇ Get Friction-Pay</a>
+                    <a class="btn btn-ghost" href="#demo">Try it here first</a>
+                </div>
+                <div class="trust">
+                    <span>100% free</span>
+                    <span>No account</span>
+                    <span>Nothing leaves your browser</span>
+                </div>
+            </div>
+
+            <div class="clock-card" aria-hidden="true">
+                <div class="time">02:13<small>AM</small></div>
+                <div class="mini-cart">
+                    <div class="row"><span>Wireless headphones</span><b>₹4,999</b></div>
+                    <div class="row"><span>Express delivery</span><b>₹99</b></div>
+                    <button class="fake-pay" tabindex="-1" data-friction-pay-ignore>Proceed to pay</button>
+                </div>
+                <div class="stopped">🌙 Friction-Pay: "It's late. Why do you need this?"</div>
+            </div>
+        </div>
+
+        <section id="how">
+            <div class="wrap">
+                <div class="eyebrow">How it works</div>
+                <h2 class="sec">A tiny pause between you and the pay button</h2>
+                <p class="sec-lead">Most impulse buys happen late at night, when we're tired and scrolling. Friction-Pay adds just enough friction to make you think twice.</p>
+                <div class="grid3">
+                    <div class="card">
+                        <div class="num">1</div>
+                        <h3>You click "Proceed to pay"</h3>
+                        <p>At night (11 PM to 6 AM, or your own hours), Friction-Pay catches Proceed to pay, Place order, Pay now and Buy now on any shopping site.</p>
+                    </div>
+                    <div class="card">
+                        <div class="num">2</div>
+                        <h3>You write your reason</h3>
+                        <p>Say what you're buying and why you need it right now: the problem it solves, what you use today, and how it fits your budget.</p>
+                    </div>
+                    <div class="card">
+                        <div class="num">3</div>
+                        <h3>Valid? You continue.</h3>
+                        <p>A real reason lets your purchase continue automatically. A weak one gets a "Give a valid reason" popup that tells you exactly what's missing.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="demo">
+            <div class="wrap">
+                <div class="eyebrow">Try it</div>
+                <h2 class="sec">See the real popup, right here</h2>
+                <p class="sec-lead">This is the same popup the extension shows. Click "Proceed to pay" and try a lazy reason first, then a real one.</p>
+                <div class="demo">
+                    <div class="shop">
+                        <div class="shop-bar"><span>🛒 Example Shop</span><span>Checkout</span></div>
+                        <div class="shop-body">
+                            <div class="shop-item">
+                                <div class="shop-thumb">🎧</div>
+                                <div>
+                                    <div style="font-weight:700">Wireless headphones</div>
+                                    <div style="color:#6b7280;font-size:0.9rem">Noise cancelling · Black</div>
+                                </div>
+                            </div>
+                            <div class="shop-total"><span>Total</span><span>₹4,999</span></div>
+                            <button id="demoPay" type="button" data-friction-pay-ignore>Proceed to pay</button>
+                            <div id="demoResult"></div>
+                        </div>
+                    </div>
+
+                    <div class="examples">
+                        <div class="ex bad">
+                            <b>✗ Not valid</b>
+                            <p>"I just want them, they look cool and they're on sale."</p>
+                        </div>
+                        <div class="ex good">
+                            <b>✓ Valid</b>
+                            <p>"My old headphones broke last week and I need a pair for online classes. I'm currently borrowing my roommate's, which isn't fair to her. Exams start tomorrow, so I can't wait. ₹4,999 fits my budget because I saved for it this month…"</p>
+                        </div>
+                        <ul class="rules">
+                            <li>At least 40 words and 3 real sentences</li>
+                            <li>Mentions the product you're buying</li>
+                            <li>Explains the need or the problem it solves</li>
+                            <li>Says why it can't wait, or what you use now</li>
+                            <li>Talks about your budget</li>
+                            <li>No "just want it", "bored" or "on sale" reasons, and no copy-paste</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="install">
+            <div class="wrap install">
+                <div>
+                    <div class="eyebrow">Get it</div>
+                    <h2 class="sec">Install in under a minute</h2>
+                    <p class="sec-lead" style="margin-bottom:24px">Friction-Pay is free and open source. Download it, add it to your browser, and you're protected tonight.</p>
+                    <a class="btn btn-primary" href="https://github.com/Anushka374-cmyk/friction-pay/archive/refs/heads/main.zip">⬇ Download Friction-Pay (.zip)</a>
+                    <div class="browsers">
+                        <span>Google Chrome</span><span>Microsoft Edge</span><span>Brave</span><span>Opera</span>
+                    </div>
+                    <div class="note">Works on laptops and desktops. Phones don't support browser extensions, and shopping apps can't show outside popups.</div>
+                </div>
+                <ol class="steps">
+                    <li>Download the zip above and <b>unzip</b> it. You'll get a folder called <code>friction-pay-main</code>.</li>
+                    <li>In your browser, open <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>).</li>
+                    <li>Turn on <b>Developer mode</b> (top right).</li>
+                    <li>Click <b>Load unpacked</b> and choose the <code>friction-pay-main</code> folder.</li>
+                    <li>Pin the 🌙 icon from the puzzle-piece menu. Click it anytime to change your night hours or switch Friction-Pay off.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="faq">
+            <div class="wrap">
+                <div class="eyebrow">FAQ</div>
+                <h2 class="sec">Questions</h2>
+                <details>
+                    <summary>Which websites does it work on?</summary>
+                    <p>Any shopping or booking website in your browser: Amazon, Flipkart, Myntra, food delivery sites and more. It looks for buttons like "Proceed to pay", "Place order", "Pay now" and "Buy now".</p>
+                </details>
+                <details>
+                    <summary>Does it work in phone apps?</summary>
+                    <p>No. Friction-Pay is a browser extension, and phone apps don't allow other apps to pop up inside them. Mobile browsers like Chrome on Android don't support extensions either. Use it on your laptop or desktop.</p>
+                </details>
+                <details>
+                    <summary>When is it active?</summary>
+                    <p>From 11 PM to 6 AM by default. Click the 🌙 icon to choose your own hours, make it active all day, or turn it off.</p>
+                </details>
+                <details>
+                    <summary>What happens after my reason is accepted?</summary>
+                    <p>Your purchase continues automatically, and that website stays unlocked for 10 minutes so the rest of checkout (payment page, OTP) isn't interrupted again.</p>
+                </details>
+                <details>
+                    <summary>Does Friction-Pay read or send my data?</summary>
+                    <p>No. Your reason is checked inside your own browser and never sent anywhere. Friction-Pay has no servers, no accounts and no tracking. It only saves your settings (night hours) and the 10-minute unlock, on your own device.</p>
+                </details>
+                <details id="privacy">
+                    <summary>Privacy policy</summary>
+                    <p>Friction-Pay does not collect, store, sell or share any personal data. It runs on the web pages you visit only to detect payment buttons and show its popup. The reasons you type are checked locally and discarded. Your settings are stored with Chrome's own storage on your device and synced by your browser if you use browser sync. Friction-Pay makes no network requests. Questions: <a href="mailto:anushkapn07@gmail.com">anushkapn07@gmail.com</a>.</p>
+                </details>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <span>🌙 Friction-Pay · Made with 💜 by <a href="https://github.com/Anushka374-cmyk">Anushka Patil</a></span>
+            <span><a href="https://github.com/Anushka374-cmyk/friction-pay">Source code on GitHub</a></span>
+        </div>
+    </footer>
+
+    <script src="validator.js"></script>
+    <script src="overlay.js"></script>
+    <script>
+        // Demo: the real Friction-Pay popup on a pretend checkout
+        const result = document.getElementById("demoResult");
+        document.getElementById("demoPay").addEventListener("click", () => {
+            result.textContent = "";
+            FrictionPayOverlay.open({
+                subtitle: "This is a demo. Tell your future self why you need these headphones before you pay.",
+                onAllow: () => {
+                    result.style.color = "#15803d";
+                    result.textContent = "✅ Reason accepted. On a real site, your payment would continue now.";
+                },
+                onCancel: () => {
+                    result.style.color = "#b91c1c";
+                    result.textContent = "🛑 Purchase cancelled. Your wallet thanks you.";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

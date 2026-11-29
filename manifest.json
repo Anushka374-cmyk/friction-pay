@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Friction-Pay",
-  "version": "1.1.0",
-  "description": "Adds friction to late-night online purchases.",
+  "version": "1.2.0",
+  "description": "Stops late-night impulse buys: asks you for a real reason before you pay, on any shopping site.",
   "permissions": [
     "storage"
   ],
@@ -12,21 +12,22 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "js": ["validator.js", "overlay.js", "content.js"],
       "css": ["blocker.css"],
       "run_at": "document_start"
     }
   ],
-  "sandbox": {
-    "pages": ["sandbox.html"]
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
   },
-  "web_accessible_resources": [
-    {
-      "resources": ["sandbox.html", "sandbox.js"],
-      "matches": ["<all_urls>"]
-    }
-  ],
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
   }
 }
