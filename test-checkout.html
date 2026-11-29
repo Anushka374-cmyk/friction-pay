@@ -3,312 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Friction-Pay Mockup</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Test Checkout | Friction-Pay</title>
     <style>
+        * { box-sizing: border-box; }
         body {
-            font-family: 'Inter', sans-serif;
             margin: 0;
-            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f3f4f6;
+            color: #111827;
         }
-        
-        .glass-panel {
-            background: rgba(17, 24, 39, 0.7);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        header {
+            background: #131921;
+            color: #ffffff;
+            padding: 14px 24px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
-
-        ::-webkit-scrollbar {
-            width: 8px;
+        header button {
+            background: #ffd814;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 600;
+            cursor: pointer;
         }
-        ::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 4px;
+        main {
+            max-width: 960px;
+            margin: 24px auto;
+            padding: 0 16px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
         }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 4px;
+        @media (max-width: 760px) {
+            main { grid-template-columns: 1fr; }
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.3);
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
         }
-
-        .animate-fade-in {
-            animation: fadeIn 0.3s ease-out forwards;
+        h1 { margin: 0 0 16px; font-size: 24px; }
+        h2 { margin: 0 0 12px; font-size: 16px; }
+        label { display: block; font-size: 13px; color: #4b5563; margin: 12px 0 4px; }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
         }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+        .item { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .total { font-weight: 700; border-top: 1px solid #e5e7eb; padding-top: 10px; margin-top: 10px; }
+        .buy {
+            width: 100%;
+            margin-top: 16px;
+            padding: 12px;
+            border: none;
+            border-radius: 999px;
+            background: #ffd814;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .buy.alt { background: #ffa41c; }
+        #log {
+            margin-top: 16px;
+            font-size: 13px;
+            color: #374151;
+            min-height: 20px;
+        }
+        .hint {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.5;
         }
     </style>
 </head>
-<body class="bg-gray-100 h-screen w-screen relative">
+<body>
+    <header>
+        <span>🛒 Test Shop</span>
+        <button id="headerBuy" type="button">Buy now</button>
+    </header>
 
-    <div class="absolute inset-0 z-0 p-8 flex flex-col items-center opacity-40 pointer-events-none">
-        <div class="w-full max-w-5xl bg-white rounded-xl h-full p-8 shadow-sm border border-gray-200">
-            <h1 class="text-3xl font-bold text-gray-800 mb-6">Secure Checkout</h1>
-            <div class="flex gap-8">
-                <div class="flex-1 space-y-4">
-                    <div class="h-16 bg-gray-200 rounded w-full"></div>
-                    <div class="h-16 bg-gray-200 rounded w-full"></div>
-                    <div class="h-40 bg-gray-200 rounded w-full"></div>
-                </div>
-                <div class="w-96 bg-gray-50 border border-gray-200 p-6 rounded-lg">
-                    <div class="h-6 bg-gray-200 rounded w-1/2 mb-4"></div>
-                    <div class="h-4 bg-gray-200 rounded w-full mb-2"></div>
-                    <div class="h-4 bg-gray-200 rounded w-full mb-6"></div>
-                    <div class="h-12 bg-yellow-400 rounded w-full"></div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <main>
+        <section class="card">
+            <h1>Secure Checkout</h1>
+            <p class="hint">
+                This page is for testing Friction-Pay. With the extension on (turn off
+                "Only at night" in its popup to test during the day), every way of
+                ordering below should open the Friction-Pay overlay instead.
+            </p>
 
-    <div id="friction-pay-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4 transition-opacity duration-300">
-        
-        <!-- Modal Container -->
-        <div class="friction-pay-box glass-panel rounded-2xl w-full max-w-2xl overflow-hidden flex flex-col text-white transform transition-all shadow-[0_0_60px_rgba(220,38,38,0.15)] relative">
-            
-            <!-- Global Message Box (used instead of alerts) -->
-            <div id="global-message" class="absolute top-0 left-0 right-0 p-3 text-center text-sm font-semibold transform -translate-y-full transition-transform duration-300 z-10">
-            </div>
+            <form id="checkoutForm">
+                <h2>Delivery address</h2>
+                <label for="name">Full name</label>
+                <input id="name" placeholder="Type here, then press Enter to try submitting">
+                <label for="city">City</label>
+                <input id="city" placeholder="City">
 
-            <div id="main-view" class="p-8 sm:p-10 block animate-fade-in">
-                <div class="flex items-center justify-center w-16 h-16 mx-auto bg-red-500/20 rounded-full border border-red-500/30 mb-6">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                    </svg>
-                </div>
-                
-                <h1 class="text-3xl font-bold text-center text-gray-100 mb-3 tracking-tight">🌙 Friction-Pay</h1>
-                <p class="text-center text-gray-400 mb-10 text-lg max-w-md mx-auto leading-relaxed">
-                    It's late. Slow down before making this impulse purchase. Prove you actually need this right now.
-                </p>
+                <button class="buy" type="submit">Place your order</button>
+            </form>
 
-                <div class="flex flex-col gap-4 max-w-md mx-auto">
-                    <button id="justifyBtn" class="group relative w-full flex justify-center py-3.5 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-blue-600 hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 focus:ring-blue-500 transition-all shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:shadow-[0_0_25px_rgba(59,130,246,0.5)]">
-                        Write 300-Word Justification
-                    </button>
-                    
-                    <button id="codeBtn" class="w-full flex justify-center py-3.5 px-4 border border-gray-600 text-sm font-medium rounded-xl text-gray-300 bg-gray-800/50 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 focus:ring-gray-500 transition-all hover:text-white">
-                        Solve 2 Coding Problems
-                    </button>
-                    
-                    <button id="cancelBtn" class="mt-4 text-gray-500 hover:text-red-400 text-sm font-medium transition-colors w-full text-center py-2">
-                        Cancel Purchase & Go to Sleep
-                    </button>
-                </div>
-            </div>
+            <div id="lateButtonSlot"></div>
+            <p id="log"></p>
+        </section>
 
-            <div id="justification-view" class="p-8 sm:p-10 hidden">
-                <div class="flex items-center justify-between mb-6">
-                    <h2 class="text-2xl font-bold text-white tracking-tight">Convince Your Future Self</h2>
-                    <span class="px-3 py-1 bg-gray-800 border border-gray-700 rounded-full text-xs text-gray-400 font-medium">Late Night Restraint</span>
-                </div>
-
-                <div class="bg-black/30 border border-gray-700/50 rounded-xl p-5 mb-6 shadow-inner">
-                    <p class="text-sm font-semibold text-gray-300 mb-3">Address the following in your justification:</p>
-                    <ul class="list-disc list-inside text-sm text-gray-400 space-y-1.5 ml-1">
-                        <li>Why do you need this item?</li>
-                        <li>What specific problem will it solve?</li>
-                        <li>Do you already own something similar?</li>
-                        <li>Why must you buy it tonight instead of tomorrow?</li>
-                        <li>How will this affect your monthly budget?</li>
-                    </ul>
-                </div>
-
-                <div class="relative">
-                    <textarea id="justification" 
-                        class="w-full h-40 bg-gray-900/80 border border-gray-600 text-gray-200 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-all resize-none shadow-inner placeholder-gray-600 text-sm leading-relaxed"
-                        placeholder="Start typing your justification here. Copying and pasting is disabled..."></textarea>
-                </div>
-
-                <div class="mt-4 flex items-center justify-between">
-                    <div class="flex flex-col">
-                        <p id="wordCount" class="text-sm font-medium text-gray-400 transition-colors">
-                            <span id="currentCount" class="text-white">0</span> / 300 words
-                        </p>
-                        <p id="validationMessage" class="text-xs text-red-400 mt-1 min-h-[16px] transition-opacity opacity-0"></p>
-                    </div>
-                    
-                    <div class="flex items-center gap-3">
-                        <button id="backButton" class="px-5 py-2.5 bg-gray-800 text-gray-300 border border-gray-700 hover:bg-gray-700 hover:text-white rounded-lg text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-gray-600">
-                            Back
-                        </button>
-                        <button id="submitJustification" class="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg shadow-lg hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600 text-sm">
-                            Submit & Unlock
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
+        <aside class="card">
+            <h2>Order summary</h2>
+            <div class="item"><span>Wireless headphones</span><span>₹4,999</span></div>
+            <div class="item"><span>Delivery</span><span>₹0</span></div>
+            <div class="item total"><span>Total</span><span>₹4,999</span></div>
+            <button class="buy alt" id="sideBuy" type="button">Place order</button>
+        </aside>
+    </main>
 
     <script>
-        // DOM Elements
-        const overlay = document.getElementById('friction-pay-overlay');
-        const mainView = document.getElementById('main-view');
-        const justificationView = document.getElementById('justification-view');
-        
-        // Buttons
-        const justifyBtn = document.getElementById('justifyBtn');
-        const codeBtn = document.getElementById('codeBtn');
-        const cancelBtn = document.getElementById('cancelBtn');
-        const backButton = document.getElementById('backButton');
-        const submitJustification = document.getElementById('submitJustification');
-        
-        // Form Elements
-        const textarea = document.getElementById('justification');
-        const currentCountDisplay = document.getElementById('currentCount');
-        const wordCountText = document.getElementById('wordCount');
-        const validationMessage = document.getElementById('validationMessage');
-        const globalMessage = document.getElementById('global-message');
+        const log = document.getElementById("log");
+        let orders = 0;
 
-        const REQUIRED_WORDS = 300;
-
-        // View Toggling Functionality
-        justifyBtn.addEventListener('click', () => {
-            mainView.classList.remove('block', 'animate-fade-in');
-            mainView.classList.add('hidden');
-            
-            justificationView.classList.remove('hidden');
-            justificationView.classList.add('block', 'animate-fade-in');
-            textarea.focus();
-        });
-
-        backButton.addEventListener('click', () => {
-            justificationView.classList.remove('block', 'animate-fade-in');
-            justificationView.classList.add('hidden');
-            
-            mainView.classList.remove('hidden');
-            mainView.classList.add('block', 'animate-fade-in');
-            
-            // Clear validation messages when going back
-            hideValidationMessage();
-        });
-
-        cancelBtn.addEventListener('click', () => {
-            // In a real extension, this might close the tab or just hide the overlay
-            overlay.style.opacity = '0';
-            setTimeout(() => {
-                overlay.style.display = 'none';
-            }, 300);
-        });
-
-        codeBtn.addEventListener('click', () => {
-            showGlobalMessage("Coding challenge mode not implemented in this mockup.", "bg-yellow-500 text-black");
-        });
-
-        // Helper: Count words robustly
-        function countWords(str) {
-            const trimmed = str.trim();
-            if (trimmed === '') return 0;
-            // Split by any whitespace
-            return trimmed.split(/\s+/).length;
+        function placeOrder(source) {
+            orders++;
+            log.textContent = `✅ Order #${orders} placed (via ${source}).`;
         }
 
-        // Helper: Show/Hide validation
-        function showValidationMessage(msg, isError = true) {
-            validationMessage.textContent = msg;
-            validationMessage.className = `text-xs mt-1 min-h-[16px] transition-opacity opacity-100 ${isError ? 'text-red-400' : 'text-green-400'}`;
-        }
-
-        function hideValidationMessage() {
-            validationMessage.classList.remove('opacity-100');
-            validationMessage.classList.add('opacity-0');
-        }
-
-        // Custom Message Box (Replacement for alert)
-        function showGlobalMessage(msg, colorClasses) {
-            globalMessage.textContent = msg;
-            globalMessage.className = `absolute top-0 left-0 right-0 p-4 text-center text-sm font-semibold transform transition-transform duration-300 z-10 ${colorClasses}`;
-            
-            // Slide down
-            setTimeout(() => {
-                globalMessage.classList.remove('-translate-y-full');
-            }, 10);
-
-            // Hide after 3 seconds
-            setTimeout(() => {
-                globalMessage.classList.add('-translate-y-full');
-            }, 3000);
-        }
-
-        // Word Count and Dynamic Styling
-        textarea.addEventListener('input', (e) => {
-            const count = countWords(e.target.value);
-            currentCountDisplay.textContent = count;
-            
-            if (count >= REQUIRED_WORDS) {
-                currentCountDisplay.classList.remove('text-white');
-                currentCountDisplay.classList.add('text-green-400');
-                textarea.classList.add('border-green-500/50', 'ring-green-500/50');
-                textarea.classList.remove('border-blue-500', 'ring-blue-500/80');
-                hideValidationMessage();
-            } else {
-                currentCountDisplay.classList.remove('text-green-400');
-                currentCountDisplay.classList.add('text-white');
-                textarea.classList.remove('border-green-500/50', 'ring-green-500/50');
-                
-                // Clear error message if user starts typing again
-                if (validationMessage.classList.contains('opacity-100') && validationMessage.classList.contains('text-red-400')) {
-                    hideValidationMessage();
-                }
-            }
-        });
-
-        // Anti-Cheat (Prevent Copy/Paste/Drop)
-        function handleCheatAttempt(e) {
+        document.getElementById("checkoutForm").addEventListener("submit", (e) => {
             e.preventDefault();
-            showValidationMessage("Nice try. Copying and pasting is disabled.", true);
-            
-            // Highlight textarea red briefly
-            textarea.classList.add('border-red-500');
-            setTimeout(() => {
-                textarea.classList.remove('border-red-500');
-            }, 1000);
-        }
-
-        textarea.addEventListener('paste', handleCheatAttempt);
-        textarea.addEventListener('drop', handleCheatAttempt);
-
-        // Submit Logic
-        submitJustification.addEventListener('click', () => {
-            const count = countWords(textarea.value);
-            
-            if (count < REQUIRED_WORDS) {
-                showValidationMessage(`You only have ${count} words. You need ${REQUIRED_WORDS} to unlock checkout.`, true);
-                
-                // Shake effect on button
-                submitJustification.classList.add('transform', 'translate-x-1');
-                setTimeout(() => submitJustification.classList.remove('translate-x-1'), 100);
-            } else {
-                showValidationMessage("Justification accepted. Unlocking purchase...", false);
-                submitJustification.disabled = true;
-                submitJustification.innerHTML = `
-                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Unlocking...
-                `;
-
-                // Simulate processing delay, then close
-                setTimeout(() => {
-                    overlay.style.opacity = '0';
-                    setTimeout(() => {
-                        overlay.style.display = 'none';
-                        // Reset button state for demo purposes if re-opened
-                        submitJustification.disabled = false;
-                        submitJustification.textContent = "Submit & Unlock";
-                    }, 300);
-                }, 1500);
-            }
+            placeOrder("form submit");
         });
+        document.getElementById("sideBuy").addEventListener("click", () => placeOrder("sidebar button"));
+        document.getElementById("headerBuy").addEventListener("click", () => placeOrder("header Buy now"));
+
+        // A button that appears late, like on single-page shopping sites.
+        setTimeout(() => {
+            const late = document.createElement("button");
+            late.className = "buy";
+            late.type = "button";
+            late.textContent = "Complete purchase";
+            late.addEventListener("click", () => placeOrder("late-loaded button"));
+            document.getElementById("lateButtonSlot").append(late);
+        }, 2000);
     </script>
 </body>
 </html>
