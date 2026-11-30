@@ -49,6 +49,9 @@ friction-pay/
 
 ## 📝 Changelog
 
+**v1.3.1**
+- Fixed the popup showing huge, unreadable text on shops that change the page's base font size (like Savana).
+
 **v1.3.0**
 - Catches far more checkout buttons: "Proceed to Buy", "Click to pay", "Pay with UPI/PhonePe", "Use this payment method", "Secure checkout", "Confirm & pay", "Book tickets", "Cash on delivery", Hindi labels like "भुगतान करें", and more.
 - Vague buttons like a plain "Proceed" or "Continue" are caught when they sit next to a price total (for example Nykaa's bag panel) or on a checkout page, but not on ordinary forms.

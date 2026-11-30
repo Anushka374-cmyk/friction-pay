@@ -53,7 +53,7 @@
 .friction-pay-box h1,
 .friction-pay-box h2 {
     margin: 0 !important;
-    font-size: 1.6rem !important;
+    font-size: 25.6px !important;
     font-weight: 700 !important;
     line-height: 1.25 !important;
     color: #ffffff !important;
@@ -62,7 +62,7 @@
 
 .friction-pay-box p {
     margin: 0 !important;
-    font-size: 0.98rem !important;
+    font-size: 15.7px !important;
     line-height: 1.55 !important;
     color: #c4bdd6 !important;
 }
@@ -77,7 +77,7 @@
     padding: 12px 14px !important;
     color: #ffffff !important;
     font-family: inherit !important;
-    font-size: 0.95rem !important;
+    font-size: 15.2px !important;
     line-height: 1.5 !important;
     box-sizing: border-box !important;
     margin: 0 !important;
@@ -85,6 +85,7 @@
 
 .friction-pay-box textarea {
     height: 150px !important;
+    min-height: 150px !important;
     resize: vertical !important;
 }
 
@@ -102,7 +103,7 @@
 
 .friction-pay-box .fp-count {
     text-align: right !important;
-    font-size: 0.82rem !important;
+    font-size: 13.1px !important;
     color: #9a91b0 !important;
     margin-top: -6px !important;
 }
@@ -112,7 +113,7 @@
 }
 
 .friction-pay-box .fp-msg {
-    font-size: 0.88rem !important;
+    font-size: 14.1px !important;
 }
 
 .friction-pay-box .fp-msg:empty {
@@ -135,7 +136,7 @@
     padding: 13px 16px !important;
     border-radius: 10px !important;
     font-family: inherit !important;
-    font-size: 0.95rem !important;
+    font-size: 15.2px !important;
     font-weight: 600 !important;
     cursor: pointer !important;
     transition: transform 0.15s ease, background 0.15s ease !important;
@@ -165,7 +166,7 @@
 
 /* "Give a valid reason" and "Accepted" screens */
 .friction-pay-box .fp-icon {
-    font-size: 2.4rem !important;
+    font-size: 38.4px !important;
     line-height: 1 !important;
 }
 
@@ -175,7 +176,7 @@
     background: rgba(248, 113, 113, 0.08) !important;
     border: 1px solid rgba(248, 113, 113, 0.25) !important;
     border-radius: 10px !important;
-    font-size: 0.92rem !important;
+    font-size: 14.7px !important;
     line-height: 1.5 !important;
 }
 
@@ -203,7 +204,7 @@
     border-radius: 12px !important;
     padding: 12px 20px !important;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-    font-size: 0.95rem !important;
+    font-size: 15.2px !important;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
     max-width: 90vw !important;
 }
@@ -211,4 +212,12 @@
 @media (max-width: 480px) {
     .friction-pay-box { padding: 22px !important; }
     .friction-pay-box .fp-actions { flex-direction: column-reverse !important; }
+}
+
+/* Sizes are in px, not rem: some shops (like Savana) set the page's root font
+   size to 100px, which made rem-based text 6x too big. Never let the popup's
+   parts shrink to fit either. */
+.friction-pay-box > *,
+.friction-pay-box .fp-actions > * {
+    flex-shrink: 0 !important;
 }
