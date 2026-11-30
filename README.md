@@ -8,7 +8,7 @@ Friction-Pay is a free browser extension that stops late-night impulse shopping.
 
 ## ✨ How it works
 
-1. **You click "Proceed to pay"** (or Place order, Pay now, Pay ₹…, Buy now) on any shopping site between 11 PM and 6 AM.
+1. **You click "Proceed to pay"** (or Proceed, Place order, Pay now, Pay ₹…, Buy now, Checkout, Continue to payment, Book now and many more, including Hindi labels) on any shopping site between 11 PM and 6 AM.
 2. **Friction-Pay steps in** and asks what you're buying and why you need it.
 3. **Your reason is checked.** It must be at least 40 words and 3 real sentences, mention the product, explain the need, say why it can't wait (or what you use now), and talk about your budget. "Just want it", "bored" and "on sale" reasons don't count, and copy-paste is blocked.
 4. **Valid → your purchase continues automatically**, and that site stays unlocked for 10 minutes so the payment and OTP pages aren't interrupted.
@@ -48,6 +48,11 @@ friction-pay/
 ```
 
 ## 📝 Changelog
+
+**v1.3.0**
+- Catches far more checkout buttons: "Proceed to Buy", "Click to pay", "Pay with UPI/PhonePe", "Use this payment method", "Secure checkout", "Confirm & pay", "Book tickets", "Cash on delivery", Hindi labels like "भुगतान करें", and more.
+- Vague buttons like a plain "Proceed" or "Continue" are caught when they sit next to a price total (for example Nykaa's bag panel) or on a checkout page, but not on ordinary forms.
+- Works with shops that build buttons from plain divs and spans (Flipkart, Myntra and other React sites).
 
 **v1.2.0**
 - Works on any shopping site: catches "Proceed to pay", "Pay ₹…", "Place order", "Buy now" even outside checkout pages.
