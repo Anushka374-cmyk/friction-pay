@@ -29,8 +29,11 @@ function render(s) {
 
     if (!s.enabled) {
         $("status").textContent = "Protection is off.";
+    } else if (s.nightOnly && Number(s.startHour) === Number(s.endHour)) {
+        // Same start and end hour: Friction-Pay treats that as the whole day.
+        $("status").textContent = "Active all day and night (start and end are the same hour).";
     } else if (s.nightOnly) {
-        $("status").textContent = `Active from ${hourLabel(s.startHour)} to ${hourLabel(s.endHour)}.`;
+        $("status").textContent = `Active from ${hourLabel(Number(s.startHour))} to ${hourLabel(Number(s.endHour))}.`;
     } else {
         $("status").textContent = "Active all the time.";
     }
@@ -56,7 +59,7 @@ for (const id of ["enabled", "nightOnly", "startHour", "endHour"]) {
 // Clear every "unlocked for 10 minutes" pass.
 $("relock").addEventListener("click", async () => {
     const all = await chrome.storage.local.get(null);
-    const keys = Object.keys(all).filter((k) => k.startsWith("unlock:"));
+    const keys = Object.keys(all).filter((k) => k.startsWith("unlock:") || k.startsWith("fp-result:"));
     await chrome.storage.local.remove(keys);
     $("relock").textContent = "Locked ✔";
     setTimeout(() => ($("relock").textContent = "Lock everything again"), 1500);

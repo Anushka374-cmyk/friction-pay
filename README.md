@@ -19,7 +19,8 @@ Friction-Pay is a free browser extension that stops late-night impulse shopping.
 1. [Download the zip](https://github.com/Anushka374-cmyk/friction-pay/archive/refs/heads/main.zip) and unzip it.
 2. Open `chrome://extensions` (Edge: `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `friction-pay-main` folder.
-4. Pin the 🌙 icon. Click it to change your night hours or turn Friction-Pay off.
+4. Updating from v1.3.1 or older? Reload your open shopping tabs once (or restart the browser).
+5. Pin the 🌙 icon. Click it to change your night hours or turn Friction-Pay off.
 
 Works in Chrome, Edge, Brave and Opera on laptops and desktops. Phones and shopping apps don't support browser extensions.
 
@@ -48,6 +49,18 @@ friction-pay/
 ```
 
 ## 📝 Changelog
+
+**v1.4.0**
+- Purchases now always continue after a valid reason, including on shops that place the order on button press/release instead of a click.
+- The popup sits in its own sealed Shadow DOM: shop styles can't break it, shop scripts can't read your reason, and shop keyboard shortcuts and focus traps no longer interfere with typing.
+- Pay buttons inside iframes (payment widgets) are caught too, and their popup opens full-size in the main page.
+- The 10-minute unlock now carries over to the payment gateway and bank OTP pages a shop sends you to (Razorpay, Paytm, PayU, PhonePe, Stripe, PayPal and more).
+- Reasons written in Hindi (or Hinglish) are accepted. Short product names like "TV" or "AC" work, "Rs. 1,299.50" no longer breaks sentence counting, and "headphones" matches "headphone".
+- Picking the same start and end hour now means "always on" instead of silently turning protection off.
+- Fewer false alarms: product-review pages, shipping-policy pages and "Next" buttons near a price are no longer stopped.
+- Escape on the "Reason accepted" screen can't cancel a purchase that's already going ahead.
+- Much lighter on big shops: only new or changed parts of a page are re-checked.
+- Keeps working after the extension updates, and starts in already-open tabs right after install.
 
 **v1.3.1**
 - Fixed the popup showing huge, unreadable text on shops that change the page's base font size (like Savana).
